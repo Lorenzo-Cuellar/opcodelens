@@ -1,0 +1,52 @@
+"""Human-readable terminal rendering for static analyses."""
+
+from __future__ import annotations
+
+from . import _format
+from ..model import CodeObjectInfo, ProgramAnalysis
+
+
+def _render_code_object(code_object: CodeObjectInfo) -> list[str]:
+    meta = code_object.metadata
+    lines = [
+        f"\n[{code_object.identifier}] {meta.qualname}",
+        f"  line={meta.first_line} args={meta.arg_count} locals={meta.local_count} "
+        f"stack={meta.stack_size}",
+        f"  free={_format.names(meta.free_variables)} cell={_format.names(meta.cell_variables)}",
+        "  offset  line:col  target  effect  instruction",
+    ]
+    for instruction in code_object.instructions:
+        position = instruction.position
+        location = (
+            f"{position.line}:{position.column}"
+            if position.line is not None
+            else "-"
+        )
+        target = str(instruction.jump_target) if instruction.jump_target is not None else "-"
+        marker = ">>" if instruction.is_jump_target else "  "
+        argument = f" {instruction.arg_repr}" if instruction.arg_repr else ""
+        lines.append(
+            f"  {marker} {instruction.offset:>4}  {location:<9} {target:>6} "
+            f"{instruction.stack_effect:>7}  {instruction.opname}{argument}"
+        )
+    if code_object.exception_entries:
+        lines.append("  exception table:")
+        for entry in code_object.exception_entries:
+            lines.append(
+                f"    [{entry.start}, {entry.end}) -> {entry.target} "
+                f"depth={entry.depth} lasti={entry.lasti}"
+            )
+    return lines
+
+
+def render_analysis(analysis: ProgramAnalysis) -> str:
+    """Render a complete recursive static analysis."""
+
+    lines = [
+        f"File: {analysis.source_path}",
+        f"Code objects: {len(analysis.code_objects)}",
+    ]
+    for code_object in analysis.code_objects:
+        lines.extend(_render_code_object(code_object))
+    return "\n".join(lines)
+

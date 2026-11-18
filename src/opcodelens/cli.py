@@ -6,6 +6,8 @@ import argparse
 from collections.abc import Sequence
 
 from ._version import __version__
+from .discovery import analyze_file
+from .render.terminal import render_analysis
 from .runtime import UnsupportedRuntimeError, require_cpython_313, runtime_description
 
 
@@ -18,6 +20,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("version", help="show OpcodeLens and interpreter versions")
+    inspect_parser = subparsers.add_parser(
+        "inspect", help="recursively display code objects and instructions"
+    )
+    inspect_parser.add_argument("source", help="Python source file to inspect")
     return parser
 
 
@@ -35,9 +41,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"OpcodeLens {__version__} ({runtime_description()})")
         return 0
 
+    if args.command == "inspect":
+        print(render_analysis(analyze_file(args.source)))
+        return 0
+
     parser.error(f"unknown command: {args.command}")
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
