@@ -9,9 +9,11 @@ from collections.abc import Sequence
 from ._version import __version__
 from .discovery import analyze_file
 from .cfg import build_cfgs
-from .render.dot import render_cfg_dot
+from .comparison import compare_execution
+from .render.dot import render_cfg_dot, render_execution_cfg_dot
 from .render.terminal import render_analysis, render_cfg, render_closures
 from .render.terminal import render_trace
+from .render.terminal import render_comparison
 from .tracing import trace_analysis
 from .runtime import UnsupportedRuntimeError, require_cpython_313, runtime_description
 
@@ -47,6 +49,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     trace_parser.add_argument(
         "--events", action="store_true", help="include every opcode event, not only aggregate counts"
+    )
+    compare_parser = subparsers.add_parser(
+        "compare", help="compare static instructions with one observed run"
+    )
+    compare_parser.add_argument("source", help="Python source file to execute")
+    compare_parser.add_argument("--code", help="code-object identifier (default: all for terminal)")
+    compare_parser.add_argument("--format", choices=("terminal", "dot"), default="terminal")
+    compare_parser.add_argument("--output", type=Path, help="write output to this file")
+    compare_parser.add_argument(
+        "program_args",
+        nargs="*",
+        help="arguments exposed through sys.argv (use -- before option-like values)",
     )
     return parser
 
@@ -89,6 +103,27 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = trace_analysis(analysis, argv=tuple(args.program_args))
         print(render_trace(result, include_opcodes=args.events))
         return 1 if result.uncaught_exception else 0
+
+    if args.command == "compare":
+        analysis = analyze_file(args.source)
+        trace = trace_analysis(analysis, argv=tuple(args.program_args))
+        comparison = compare_execution(analysis, trace)
+        if args.format == "dot":
+            identifier = args.code or "module"
+            graphs = {graph.code_identifier: graph for graph in build_cfgs(analysis.code_objects)}
+            if identifier not in graphs:
+                parser.error(f"unknown code object {identifier!r}; use 'inspect' to list identifiers")
+            rendered = render_execution_cfg_dot(graphs[identifier], comparison)
+        else:
+            try:
+                rendered = render_comparison(comparison, code_identifier=args.code)
+            except ValueError as error:
+                parser.error(str(error))
+        if args.output:
+            args.output.write_text(rendered, encoding="utf-8")
+        else:
+            print(rendered, end="" if rendered.endswith("\n") else "\n")
+        return 1 if trace.uncaught_exception else 0
 
     parser.error(f"unknown command: {args.command}")
 

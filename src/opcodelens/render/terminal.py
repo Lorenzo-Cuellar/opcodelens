@@ -5,6 +5,7 @@ from __future__ import annotations
 from . import _format
 from ..closures import analyze_closures, closure_instructions
 from ..cfg import ControlFlowGraph
+from ..comparison import ExecutionComparison, instructions_for_code
 from ..model import CodeObjectInfo, ProgramAnalysis
 from ..tracing import TraceResult
 
@@ -21,7 +22,7 @@ def _render_code_object(code_object: CodeObjectInfo) -> list[str]:
     for instruction in code_object.instructions:
         position = instruction.position
         location = (
-            f"{position.line}:{position.column}"
+            f"{position.line}:{position.column if position.column is not None else '-'}"
             if position.line is not None
             else "-"
         )
@@ -113,4 +114,50 @@ def render_trace(result: TraceResult, *, include_opcodes: bool = False) -> str:
         lines.append(f"  {count.code_identifier}@{count.offset}: {count.count}")
     if result.uncaught_exception:
         lines.append(f"Uncaught: {result.uncaught_exception}")
+    return "\n".join(lines)
+
+
+def render_comparison(
+    comparison: ExecutionComparison, *, code_identifier: str | None = None
+) -> str:
+    """Render static instructions beside observed execution counts."""
+
+    selected = (
+        instructions_for_code(comparison, code_identifier)
+        if code_identifier is not None
+        else comparison.instructions
+    )
+    if code_identifier is not None and not selected:
+        raise ValueError(f"unknown code object: {code_identifier}")
+    lines = ["Static versus dynamic execution:"]
+    current: str | None = None
+    totals = {"unreached": 0, "once": 0, "repeated": 0}
+    for item in selected:
+        totals[item.status] += 1
+        if item.code_identifier != current:
+            current = item.code_identifier
+            lines.extend(
+                [
+                    f"\n[{current}]",
+                    "  count  status     offset  line:col  instruction",
+                ]
+            )
+        position = item.instruction.position
+        location = (
+            f"{position.line}:{position.column if position.column is not None else '-'}"
+            if position.line is not None
+            else "-"
+        )
+        argument = f" {item.instruction.arg_repr}" if item.instruction.arg_repr else ""
+        lines.append(
+            f"  {item.count:>5}  {item.status:<10} {item.instruction.offset:>6}  "
+            f"{location:<9} {item.instruction.opname}{argument}"
+        )
+    lines.append(
+        "\nSummary: "
+        f"unreached={totals['unreached']} once={totals['once']} "
+        f"repeated={totals['repeated']}"
+    )
+    if comparison.trace.uncaught_exception:
+        lines.append(f"Uncaught: {comparison.trace.uncaught_exception}")
     return "\n".join(lines)
