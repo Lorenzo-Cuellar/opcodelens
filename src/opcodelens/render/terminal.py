@@ -6,6 +6,7 @@ from . import _format
 from ..closures import analyze_closures, closure_instructions
 from ..cfg import ControlFlowGraph
 from ..model import CodeObjectInfo, ProgramAnalysis
+from ..tracing import TraceResult
 
 
 def _render_code_object(code_object: CodeObjectInfo) -> list[str]:
@@ -91,4 +92,25 @@ def render_cfg(graph: ControlFlowGraph) -> str:
         target = edge.target or "EXIT"
         loop = " loop" if edge.is_back_edge else ""
         lines.append(f"  {edge.source} -> {target}: {edge.kind}/{edge.label}{loop}")
+    return "\n".join(lines)
+
+
+def render_trace(result: TraceResult, *, include_opcodes: bool = False) -> str:
+    """Render dynamic events and per-instruction execution counts."""
+
+    lines = ["Runtime trace:"]
+    for event in result.events:
+        if event.kind == "opcode" and not include_opcodes:
+            continue
+        operation = f" {event.opname}" if event.opname else ""
+        detail = f" ({event.detail})" if event.detail else ""
+        lines.append(
+            f"  {event.sequence:>4} {event.kind:<9} "
+            f"{event.code_identifier}@{event.offset}{operation}{detail}"
+        )
+    lines.append("Opcode counts:")
+    for count in result.opcode_counts:
+        lines.append(f"  {count.code_identifier}@{count.offset}: {count.count}")
+    if result.uncaught_exception:
+        lines.append(f"Uncaught: {result.uncaught_exception}")
     return "\n".join(lines)

@@ -11,6 +11,8 @@ from .discovery import analyze_file
 from .cfg import build_cfgs
 from .render.dot import render_cfg_dot
 from .render.terminal import render_analysis, render_cfg, render_closures
+from .render.terminal import render_trace
+from .tracing import trace_analysis
 from .runtime import UnsupportedRuntimeError, require_cpython_313, runtime_description
 
 
@@ -36,6 +38,16 @@ def build_parser() -> argparse.ArgumentParser:
     cfg_parser.add_argument("--code", help="code-object identifier (default: module)", default="module")
     cfg_parser.add_argument("--format", choices=("terminal", "dot"), default="terminal")
     cfg_parser.add_argument("--output", type=Path, help="write output to this file")
+    trace_parser = subparsers.add_parser("trace", help="execute with opcode-level tracing")
+    trace_parser.add_argument("source", help="Python source file to execute")
+    trace_parser.add_argument(
+        "program_args",
+        nargs="*",
+        help="arguments exposed through sys.argv (use -- before option-like values)",
+    )
+    trace_parser.add_argument(
+        "--events", action="store_true", help="include every opcode event, not only aggregate counts"
+    )
     return parser
 
 
@@ -71,6 +83,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             print(rendered, end="" if rendered.endswith("\n") else "\n")
         return 0
+
+    if args.command == "trace":
+        analysis = analyze_file(args.source)
+        result = trace_analysis(analysis, argv=tuple(args.program_args))
+        print(render_trace(result, include_opcodes=args.events))
+        return 1 if result.uncaught_exception else 0
 
     parser.error(f"unknown command: {args.command}")
 
