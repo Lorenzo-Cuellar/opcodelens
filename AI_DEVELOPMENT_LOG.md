@@ -69,6 +69,20 @@ generators, and exceptions. Integration tests protect explanatory claims, not
 only output strings. Smoke-running documentation found two incorrect manually
 copied constant indices in code-object identifiers; the commands were fixed.
 
+### Final documentation and hardening
+
+Added the report, reproducibility script, submission checklist, packaging
+instructions, and artifact-generation test. An isolated editable install first
+failed under restricted networking because its build environment could not
+obtain `setuptools`; an approved network-enabled retry built and installed the
+editable package successfully. The installed console entry point was exercised
+from outside the repository.
+
+CLI auditing found that missing files and invalid syntax still produced raw
+tracebacks. A shared analysis boundary now converts both into concise parser
+errors, with regression tests. Output commands also create missing parent
+directories.
+
 ## Key design decisions
 
 - **Version guard:** reject non-3.13 runtimes instead of producing plausible but
@@ -98,8 +112,9 @@ copied constant indices in code-object identifiers; the commands were fixed.
 - Copied two code-object identifiers incorrectly into documentation.
 - Could not visually render DOT because Graphviz was unavailable; text tests do
   not replace visual inspection.
-- Could not verify editable installation offline because `setuptools` is absent
-  from the local interpreter.
+- Editable installation initially failed offline because `setuptools` was
+  absent. A network-enabled retry in an isolated environment downloaded the
+  declared build dependency and verified the installed console entry point.
 
 ## Human review recommendations
 
@@ -109,4 +124,3 @@ copied constant indices in code-object identifiers; the commands were fixed.
   possibility versus dynamic evidence, and conservative exception edges.
 - Convert `REPORT.md` to PDF only after adding course-specific title-page and
   citation requirements.
-

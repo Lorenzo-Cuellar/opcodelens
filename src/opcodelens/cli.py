@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 from collections.abc import Sequence
+from pathlib import Path
 
 from ._version import __version__
 from .discovery import analyze_file
@@ -16,6 +16,18 @@ from .render.terminal import render_trace
 from .render.terminal import render_comparison
 from .tracing import trace_analysis
 from .runtime import UnsupportedRuntimeError, require_cpython_313, runtime_description
+
+
+def _analyze(parser: argparse.ArgumentParser, source: str):
+    """Analyze a source path or report a concise command-line error."""
+
+    try:
+        return analyze_file(source)
+    except SyntaxError as error:
+        location = f"{error.filename or source}:{error.lineno or '?'}:{error.offset or '?'}"
+        parser.error(f"cannot compile {location}: {error.msg}")
+    except (OSError, UnicodeError) as error:
+        parser.error(f"cannot read {source!r}: {error}")
 
 
 def _emit(rendered: str, output: Path | None) -> None:
@@ -90,15 +102,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.command == "inspect":
-        print(render_analysis(analyze_file(args.source)))
+        print(render_analysis(_analyze(parser, args.source)))
         return 0
 
     if args.command == "closures":
-        print(render_closures(analyze_file(args.source)))
+        print(render_closures(_analyze(parser, args.source)))
         return 0
 
     if args.command == "cfg":
-        graphs = {graph.code_identifier: graph for graph in build_cfgs(analyze_file(args.source).code_objects)}
+        analysis = _analyze(parser, args.source)
+        graphs = {
+            graph.code_identifier: graph for graph in build_cfgs(analysis.code_objects)
+        }
         if args.code not in graphs:
             parser.error(f"unknown code object {args.code!r}; use 'inspect' to list identifiers")
         rendered = render_cfg_dot(graphs[args.code]) if args.format == "dot" else render_cfg(graphs[args.code])
@@ -106,13 +121,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.command == "trace":
-        analysis = analyze_file(args.source)
+        analysis = _analyze(parser, args.source)
         result = trace_analysis(analysis, argv=tuple(args.program_args))
         print(render_trace(result, include_opcodes=args.events))
         return 1 if result.uncaught_exception else 0
 
     if args.command == "compare":
-        analysis = analyze_file(args.source)
+        analysis = _analyze(parser, args.source)
         trace = trace_analysis(analysis, argv=tuple(args.program_args))
         comparison = compare_execution(analysis, trace)
         if args.format == "dot":

@@ -42,6 +42,26 @@ class CliTests(unittest.TestCase):
             self.assertEqual(exit_code, 0)
             self.assertIn("digraph cfg", output.read_text(encoding="utf-8"))
 
+    def test_missing_source_is_a_concise_cli_error(self) -> None:
+        error_output = io.StringIO()
+        with contextlib.redirect_stderr(error_output), self.assertRaises(SystemExit):
+            main(["inspect", "does-not-exist.py"])
+        rendered = error_output.getvalue()
+        self.assertIn("cannot read 'does-not-exist.py'", rendered)
+        self.assertNotIn("Traceback", rendered)
+
+    def test_syntax_error_is_a_concise_cli_error(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "invalid.py"
+            source.write_text("if True print('broken')\n", encoding="utf-8")
+            error_output = io.StringIO()
+            with contextlib.redirect_stderr(error_output), self.assertRaises(SystemExit):
+                main(["inspect", str(source)])
+            rendered = error_output.getvalue()
+            self.assertIn("cannot compile", rendered)
+            self.assertIn("invalid syntax", rendered)
+            self.assertNotIn("Traceback", rendered)
+
 
 if __name__ == "__main__":
     unittest.main()

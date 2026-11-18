@@ -50,8 +50,8 @@ python -m pip install -e .
 opcodelens version
 ```
 
-The development machine does not have `setuptools` installed, so a first
-editable install may require network access for the declared build dependency.
+The isolated editable-install test downloaded the declared `setuptools` build
+dependency and successfully exercised the installed `opcodelens` entry point.
 
 ## CLI tour
 

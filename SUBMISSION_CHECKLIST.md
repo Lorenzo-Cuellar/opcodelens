@@ -28,11 +28,11 @@ git status --short
 - [x] Opcode, recursion, generator, and exception tracing tests
 - [x] Comparison and DOT-content tests
 - [x] Integration tests for every example
-- [ ] Record final results:
+- [x] Record final verified results:
 
-CPython version: `________________`
+CPython version: `3.13.7`
 
-Passing test count: `________________`
+Passing test count: `37`
 
 ## Demonstrations
 
