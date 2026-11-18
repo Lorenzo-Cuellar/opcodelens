@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from . import _format
+from ..closures import analyze_closures, closure_instructions
 from ..model import CodeObjectInfo, ProgramAnalysis
 
 
@@ -50,3 +51,28 @@ def render_analysis(analysis: ProgramAnalysis) -> str:
         lines.extend(_render_code_object(code_object))
     return "\n".join(lines)
 
+
+def render_closures(analysis: ProgramAnalysis) -> str:
+    """Render cell creation, captures, and closure bytecode operations."""
+
+    lines = [f"Closure analysis: {analysis.source_path}"]
+    captures = analyze_closures(analysis)
+    if not captures:
+        lines.append("No captured variables.")
+    for capture in captures:
+        provider = capture.provider_identifier or "<unresolved>"
+        operations = ", ".join(capture.access_opnames) or "none"
+        lines.append(
+            f"{provider} --[{capture.variable}; {capture.provider_kind}]--> "
+            f"{capture.consumer_identifier} ({operations})"
+        )
+    lines.append("\nClosure instructions by code object:")
+    for code_object in analysis.code_objects:
+        instructions = closure_instructions(code_object)
+        if not instructions:
+            continue
+        rendered = ", ".join(
+            f"{item.offset}:{item.opname} {item.arg_repr}".rstrip() for item in instructions
+        )
+        lines.append(f"  {code_object.identifier}: {rendered}")
+    return "\n".join(lines)
