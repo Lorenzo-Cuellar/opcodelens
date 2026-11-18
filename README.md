@@ -17,3 +17,6 @@ Run the current test suite without third-party dependencies:
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
+The focused programs in [`examples/`](examples/) cover closures and captured
+mutation, branches and loops, recursion, comprehensions, generators, and
+exceptions. Their README presents each as a reproducible experiment.
