@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 from collections.abc import Sequence
 
 from ._version import __version__
 from .discovery import analyze_file
-from .render.terminal import render_analysis, render_closures
+from .cfg import build_cfgs
+from .render.dot import render_cfg_dot
+from .render.terminal import render_analysis, render_cfg, render_closures
 from .runtime import UnsupportedRuntimeError, require_cpython_313, runtime_description
 
 
@@ -28,6 +31,11 @@ def build_parser() -> argparse.ArgumentParser:
         "closures", help="show captured variables and closure bytecodes"
     )
     closures_parser.add_argument("source", help="Python source file to inspect")
+    cfg_parser = subparsers.add_parser("cfg", help="build control-flow graphs")
+    cfg_parser.add_argument("source", help="Python source file to inspect")
+    cfg_parser.add_argument("--code", help="code-object identifier (default: module)", default="module")
+    cfg_parser.add_argument("--format", choices=("terminal", "dot"), default="terminal")
+    cfg_parser.add_argument("--output", type=Path, help="write output to this file")
     return parser
 
 
@@ -51,6 +59,17 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "closures":
         print(render_closures(analyze_file(args.source)))
+        return 0
+
+    if args.command == "cfg":
+        graphs = {graph.code_identifier: graph for graph in build_cfgs(analyze_file(args.source).code_objects)}
+        if args.code not in graphs:
+            parser.error(f"unknown code object {args.code!r}; use 'inspect' to list identifiers")
+        rendered = render_cfg_dot(graphs[args.code]) if args.format == "dot" else render_cfg(graphs[args.code])
+        if args.output:
+            args.output.write_text(rendered, encoding="utf-8")
+        else:
+            print(rendered, end="" if rendered.endswith("\n") else "\n")
         return 0
 
     parser.error(f"unknown command: {args.command}")

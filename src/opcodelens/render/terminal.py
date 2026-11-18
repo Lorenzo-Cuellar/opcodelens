@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from . import _format
 from ..closures import analyze_closures, closure_instructions
+from ..cfg import ControlFlowGraph
 from ..model import CodeObjectInfo, ProgramAnalysis
 
 
@@ -75,4 +76,19 @@ def render_closures(analysis: ProgramAnalysis) -> str:
             f"{item.offset}:{item.opname} {item.arg_repr}".rstrip() for item in instructions
         )
         lines.append(f"  {code_object.identifier}: {rendered}")
+    return "\n".join(lines)
+
+
+def render_cfg(graph: ControlFlowGraph) -> str:
+    """Render a compact basic-block and edge listing."""
+
+    lines = [f"CFG: {graph.code_identifier}"]
+    for block in graph.blocks:
+        operations = ", ".join(item.opname for item in block.instructions)
+        lines.append(f"  {block.identifier} [{block.start_offset}..{block.end_offset}]: {operations}")
+    lines.append("Edges:")
+    for edge in graph.edges:
+        target = edge.target or "EXIT"
+        loop = " loop" if edge.is_back_edge else ""
+        lines.append(f"  {edge.source} -> {target}: {edge.kind}/{edge.label}{loop}")
     return "\n".join(lines)

@@ -8,6 +8,15 @@ from types import CodeType
 from .model import CodeMetadata, ExceptionEntry, InstructionInfo, SourcePosition
 
 
+def _argument_repr(instruction: dis.Instruction) -> str:
+    """Return a deterministic argument representation for reports."""
+
+    if isinstance(instruction.argval, CodeType):
+        nested = instruction.argval
+        return f"<code object {nested.co_qualname} at line {nested.co_firstlineno}>"
+    return instruction.argrepr
+
+
 def code_metadata(code: CodeType) -> CodeMetadata:
     """Extract metadata relevant to bytecode and lexical-scope analysis."""
 
@@ -57,7 +66,7 @@ def instructions_for(code: CodeType) -> tuple[InstructionInfo, ...]:
                 opcode=instruction.opcode,
                 arg=instruction.arg,
                 arg_value=instruction.argval,
-                arg_repr=instruction.argrepr,
+                arg_repr=_argument_repr(instruction),
                 is_jump_target=bool(instruction.label),
                 jump_target=jump_target,
                 stack_effect=effect,
@@ -81,4 +90,3 @@ def exception_entries_for(code: CodeType) -> tuple[ExceptionEntry, ...]:
         ExceptionEntry(entry.start, entry.end, entry.target, entry.depth, entry.lasti)
         for entry in dis.Bytecode(code).exception_entries
     )
-
