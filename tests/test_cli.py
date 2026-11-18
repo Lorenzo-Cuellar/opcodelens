@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import contextlib
 import io
+import tempfile
 import unittest
+from pathlib import Path
 
 from opcodelens import __version__
 from opcodelens.cli import build_parser, main
@@ -29,6 +31,16 @@ class CliTests(unittest.TestCase):
         parser = build_parser()
         with self.assertRaises(SystemExit):
             parser.parse_args([])
+
+    def test_cfg_output_creates_parent_directory(self) -> None:
+        fixture = Path(__file__).parent / "fixtures" / "nested.py"
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "nested" / "graph.dot"
+            exit_code = main(
+                ["cfg", str(fixture), "--format", "dot", "--output", str(output)]
+            )
+            self.assertEqual(exit_code, 0)
+            self.assertIn("digraph cfg", output.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

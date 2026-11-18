@@ -18,6 +18,16 @@ from .tracing import trace_analysis
 from .runtime import UnsupportedRuntimeError, require_cpython_313, runtime_description
 
 
+def _emit(rendered: str, output: Path | None) -> None:
+    """Write a report to a file or standard output."""
+
+    if output:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(rendered, encoding="utf-8")
+    else:
+        print(rendered, end="" if rendered.endswith("\n") else "\n")
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser without performing any analysis."""
 
@@ -92,10 +102,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.code not in graphs:
             parser.error(f"unknown code object {args.code!r}; use 'inspect' to list identifiers")
         rendered = render_cfg_dot(graphs[args.code]) if args.format == "dot" else render_cfg(graphs[args.code])
-        if args.output:
-            args.output.write_text(rendered, encoding="utf-8")
-        else:
-            print(rendered, end="" if rendered.endswith("\n") else "\n")
+        _emit(rendered, args.output)
         return 0
 
     if args.command == "trace":
@@ -119,10 +126,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 rendered = render_comparison(comparison, code_identifier=args.code)
             except ValueError as error:
                 parser.error(str(error))
-        if args.output:
-            args.output.write_text(rendered, encoding="utf-8")
-        else:
-            print(rendered, end="" if rendered.endswith("\n") else "\n")
+        _emit(rendered, args.output)
         return 1 if trace.uncaught_exception else 0
 
     parser.error(f"unknown command: {args.command}")
