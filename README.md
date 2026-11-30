@@ -107,6 +107,10 @@ for file in generated/*.dot; do dot -Tsvg "$file" -o "${file%.dot}.svg"; done
 [`examples/README.md`](examples/README.md) presents each example as an
 experiment with a question, command, and expected observation.
 
+The reviewed [visualization gallery](docs/visualizations/README.md) includes
+committed static and execution-overlay DOT/SVG graphs that can be viewed
+directly on GitHub.
+
 ## Architecture
 
 | Module | Responsibility |
@@ -143,3 +147,5 @@ exceptions, tracing, recursion, generators, comparison, DOT, and all examples.
   corrections, successes, and failures
 - [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md): final verification
 - [`examples/README.md`](examples/README.md): guided demonstrations
+- [`docs/visualizations/`](docs/visualizations/): reviewed Graphviz DOT and SVG
+  artifacts

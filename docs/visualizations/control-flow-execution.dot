@@ -1,0 +1,28 @@
+digraph cfg_execution {
+  rankdir=TB;
+  graph [labelloc=t, label="Execution colors: gray = unreached; green = reached (no repeats); orange = repeated"];
+  node [shape=box, style=filled, fontname=monospace];
+  B0 [fillcolor="#dcfce7", label="B0 [0..14]\n[count=1 once] 0: RESUME\n[count=1 once] 2: LOAD_CONST 0\n[count=1 once] 4: STORE_FAST total\n[count=1 once] 6: LOAD_FAST mode\n[count=1 once] 8: LOAD_CONST 'fast'\n[count=1 once] 10: COMPARE_OP bool(==)\n[count=1 once] 14: POP_JUMP_IF_FALSE to L3"];
+  B18 [fillcolor="#dcfce7", label="B18 [18..24]\n[count=1 once] 18: LOAD_CONST 'direct'\n[count=1 once] 20: STORE_FAST label\n[count=1 once] 22: LOAD_FAST values\n[count=1 once] 24: GET_ITER"];
+  B26 [fillcolor="#fed7aa", label="B26 [26..26]\n[count=4 repeated] 26: FOR_ITER to L2"];
+  B30 [fillcolor="#fed7aa", label="B30 [30..40]\n[count=3 repeated] 30: STORE_FAST value\n[count=3 repeated] 32: LOAD_FAST_LOAD_FAST total, value\n[count=3 repeated] 34: BINARY_OP +=\n[count=3 repeated] 38: STORE_FAST total\n[count=3 repeated] 40: JUMP_BACKWARD to L1"];
+  B44 [fillcolor="#dcfce7", label="B44 [44..52]\n[count=0 unreached] 44: END_FOR\n[count=0 unreached] 46: POP_TOP\n[count=1 once] 48: LOAD_FAST_LOAD_FAST label, total\n[count=1 once] 50: BUILD_TUPLE\n[count=1 once] 52: RETURN_VALUE"];
+  B54 [fillcolor="#e5e7eb", label="B54 [54..76]\n[count=0 unreached] 54: LOAD_CONST 'weighted'\n[count=0 unreached] 56: STORE_FAST label\n[count=0 unreached] 58: LOAD_GLOBAL enumerate + NULL\n[count=0 unreached] 68: LOAD_FAST values\n[count=0 unreached] 70: LOAD_CONST 1\n[count=0 unreached] 72: LOAD_CONST ('start',)\n[count=0 unreached] 74: CALL_KW\n[count=0 unreached] 76: GET_ITER"];
+  B78 [fillcolor="#e5e7eb", label="B78 [78..78]\n[count=0 unreached] 78: FOR_ITER to L5"];
+  B82 [fillcolor="#e5e7eb", label="B82 [82..102]\n[count=0 unreached] 82: UNPACK_SEQUENCE\n[count=0 unreached] 86: STORE_FAST_STORE_FAST index, value\n[count=0 unreached] 88: LOAD_FAST_LOAD_FAST total, index\n[count=0 unreached] 90: LOAD_FAST value\n[count=0 unreached] 92: BINARY_OP *\n[count=0 unreached] 96: BINARY_OP +=\n[count=0 unreached] 100: STORE_FAST total\n[count=0 unreached] 102: JUMP_BACKWARD to L4"];
+  B106 [fillcolor="#e5e7eb", label="B106 [106..114]\n[count=0 unreached] 106: END_FOR\n[count=0 unreached] 108: POP_TOP\n[count=0 unreached] 110: LOAD_FAST_LOAD_FAST label, total\n[count=0 unreached] 112: BUILD_TUPLE\n[count=0 unreached] 114: RETURN_VALUE"];
+  B0 -> B54 [label="taken"];
+  B0 -> B18 [label="not taken"];
+  B18 -> B26 [label="next"];
+  B26 -> B44 [label="taken"];
+  B26 -> B30 [label="not taken"];
+  B30 -> B26 [label="jump", color=blue, penwidth=2];
+  exit_B44_return [label="return", shape=oval, fillcolor=white];
+  B44 -> exit_B44_return [label="return_value"];
+  B54 -> B78 [label="next"];
+  B78 -> B106 [label="taken"];
+  B78 -> B82 [label="not taken"];
+  B82 -> B78 [label="jump", color=blue, penwidth=2];
+  exit_B106_return [label="return", shape=oval, fillcolor=white];
+  B106 -> exit_B106_return [label="return_value"];
+}

@@ -48,6 +48,7 @@ Passing test count: `37`
 
 - [x] Static CFG DOT
 - [x] Runtime-count CFG DOT
+- [x] Reviewed DOT and SVG examples committed under `docs/visualizations/`
 - [x] Loop and exception styling
 - [x] Unreached/once/repeated labels
 - [x] Install Graphviz on the final artifact machine.

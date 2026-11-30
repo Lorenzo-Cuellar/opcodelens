@@ -1,0 +1,27 @@
+digraph cfg {
+  rankdir=TB;
+  node [shape=box, fontname=monospace];
+  B0 [label="B0 [0..14]\n0: RESUME\n2: LOAD_CONST 0\n4: STORE_FAST total\n6: LOAD_FAST mode\n8: LOAD_CONST 'fast'\n10: COMPARE_OP bool(==)\n14: POP_JUMP_IF_FALSE to L3"];
+  B18 [label="B18 [18..24]\n18: LOAD_CONST 'direct'\n20: STORE_FAST label\n22: LOAD_FAST values\n24: GET_ITER"];
+  B26 [label="B26 [26..26]\n26: FOR_ITER to L2"];
+  B30 [label="B30 [30..40]\n30: STORE_FAST value\n32: LOAD_FAST_LOAD_FAST total, value\n34: BINARY_OP +=\n38: STORE_FAST total\n40: JUMP_BACKWARD to L1"];
+  B44 [label="B44 [44..52]\n44: END_FOR\n46: POP_TOP\n48: LOAD_FAST_LOAD_FAST label, total\n50: BUILD_TUPLE\n52: RETURN_VALUE"];
+  B54 [label="B54 [54..76]\n54: LOAD_CONST 'weighted'\n56: STORE_FAST label\n58: LOAD_GLOBAL enumerate + NULL\n68: LOAD_FAST values\n70: LOAD_CONST 1\n72: LOAD_CONST ('start',)\n74: CALL_KW\n76: GET_ITER"];
+  B78 [label="B78 [78..78]\n78: FOR_ITER to L5"];
+  B82 [label="B82 [82..102]\n82: UNPACK_SEQUENCE\n86: STORE_FAST_STORE_FAST index, value\n88: LOAD_FAST_LOAD_FAST total, index\n90: LOAD_FAST value\n92: BINARY_OP *\n96: BINARY_OP +=\n100: STORE_FAST total\n102: JUMP_BACKWARD to L4"];
+  B106 [label="B106 [106..114]\n106: END_FOR\n108: POP_TOP\n110: LOAD_FAST_LOAD_FAST label, total\n112: BUILD_TUPLE\n114: RETURN_VALUE"];
+  B0 -> B54 [label="taken"];
+  B0 -> B18 [label="not taken"];
+  B18 -> B26 [label="next"];
+  B26 -> B44 [label="taken"];
+  B26 -> B30 [label="not taken"];
+  B30 -> B26 [label="jump", color=blue, penwidth=2];
+  exit_B44_return [label="return", shape=oval];
+  B44 -> exit_B44_return [label="return_value"];
+  B54 -> B78 [label="next"];
+  B78 -> B106 [label="taken"];
+  B78 -> B82 [label="not taken"];
+  B82 -> B78 [label="jump", color=blue, penwidth=2];
+  exit_B106_return [label="return", shape=oval];
+  B106 -> exit_B106_return [label="return_value"];
+}

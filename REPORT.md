@@ -131,6 +131,10 @@ instruction repeated. A green block may include an instruction skipped within
 that block. Edge styling describes static structure; it does not claim an edge
 was directly observed.
 
+Representative static and execution-overlay graphs are committed under
+`docs/visualizations/` so they can be reviewed directly as SVGs. The artifact
+script regenerates the complete working set under `generated/`.
+
 ## 4. Experiments and observations
 
 ### 4.1 Closures and mutable state
