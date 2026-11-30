@@ -52,8 +52,9 @@ def render_execution_cfg_dot(
     lines = [
         "digraph cfg_execution {",
         "  rankdir=TB;",
+        "  graph [labelloc=t, label=\"Execution colors: gray = unreached; "
+        "green = reached (no repeats); orange = repeated\"];",
         "  node [shape=box, style=filled, fontname=monospace];",
-        "  legend [shape=plain, label=\"gray: unreached | green: once | orange: repeated\"];",
     ]
     for block in graph.blocks:
         observed = [compared[item.offset] for item in block.instructions]

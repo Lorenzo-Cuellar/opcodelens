@@ -88,9 +88,9 @@ Use `--` before program arguments that resemble OpcodeLens options.
 
 ## Visualizations and reproducibility
 
-Execution CFGs use gray for unreached blocks, green for blocks observed once,
-and orange when at least one instruction repeated. Blue edges are loop
-back-edges; dashed red edges are potential exception transfers.
+Execution CFGs use gray for unreached blocks, green for reached blocks with no
+repeated instructions, and orange when at least one instruction repeated. Blue
+edges are loop back-edges; dashed red edges are potential exception transfers.
 
 Generate all demonstration text and DOT artifacts:
 

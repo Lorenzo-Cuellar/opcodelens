@@ -126,9 +126,10 @@ Each static instruction receives its observed count, defaulting to zero:
 - `repeated`: count greater than 1
 
 The execution CFG colors a block gray when none of its instructions ran, green
-when observed instructions ran once, and orange when any instruction repeated.
-Edge styling describes static structure; it does not claim an edge was directly
-observed.
+when the block was reached but no instruction repeated, and orange when any
+instruction repeated. A green block may include an instruction skipped within
+that block. Edge styling describes static structure; it does not claim an edge
+was directly observed.
 
 ## 4. Experiments and observations
 
@@ -198,8 +199,9 @@ PYTHONPATH=src python3 scripts/generate_artifacts.py
 - C-level implementation activity is outside the code-object trace.
 - Inline caches are omitted with `show_caches=False` to present logical
   instructions.
-- DOT was generated and tested as text, but SVG/PDF rendering was not visually
-  verified because Graphviz is absent from the development machine.
+- DOT was tested as text and rendered to SVG with Graphviz 16.1.2. Visual
+  inspection confirmed readable labels, visible arrowheads, distinct loop and
+  exception styling, and no clipped or overlapping graph content.
 - Runtime-created code from `exec` or dynamic compilation is outside the
   original static tree and current scope.
 
@@ -231,4 +233,3 @@ remain stretch goals rather than prerequisites for the central argument.
   objects, and `sys.monitoring`.
 - Shaughnessy, Pat. *Ruby Under a Microscope*. No Starch Press, 2013. Consulted
   for presentation strategy, not copied content.
-

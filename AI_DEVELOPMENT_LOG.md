@@ -110,8 +110,11 @@ directories.
   opcode behavior.
 - Introduced a variable-shadowing error during the tracing redesign.
 - Copied two code-object identifiers incorrectly into documentation.
-- Could not visually render DOT because Graphviz was unavailable; text tests do
-  not replace visual inspection.
+- Graphviz was initially unavailable, so early milestones could validate only
+  DOT text. After Graphviz was installed, all four graphs were rendered and
+  visually inspected. The review found that a separate legend node wasted
+  horizontal space and oversimplified mixed blocks; it was replaced by a graph
+  title describing green as reached with no repeated instructions.
 - Editable installation initially failed offline because `setuptools` was
   absent. A network-enabled retry in an isolated environment downloaded the
   declared build dependency and verified the installed console entry point.

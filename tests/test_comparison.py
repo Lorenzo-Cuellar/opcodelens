@@ -46,7 +46,7 @@ class ComparisonTests(unittest.TestCase):
         graph = build_cfg(result.analysis.code_objects[0])
         dot = render_execution_cfg_dot(graph, result)
         self.assertIn("cfg_execution", dot)
-        self.assertIn("unreached | green: once | orange: repeated", dot)
+        self.assertIn("green = reached (no repeats)", dot)
         self.assertIn("repeated", dot)
         self.assertIn("fillcolor", dot)
         self.assertIn("count=", dot)

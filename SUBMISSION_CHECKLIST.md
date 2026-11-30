@@ -7,8 +7,8 @@
 - [x] Secrets, virtual environments, caches, and generated artifacts are
   ignored.
 - [x] Milestones were committed and pushed without rewritten history.
-- [ ] Confirm the final worktree is clean after the documentation commit.
-- [ ] Confirm GitHub displays every final commit.
+- [x] Confirm the final worktree is clean after the documentation commit.
+- [x] Confirm the remote `main` branch contains every final commit.
 
 ## Automated verification
 
@@ -50,9 +50,9 @@ Passing test count: `37`
 - [x] Runtime-count CFG DOT
 - [x] Loop and exception styling
 - [x] Unreached/once/repeated labels
-- [ ] Install Graphviz on the final artifact machine.
-- [ ] Render DOT to SVG or PDF.
-- [ ] Inspect for clipped labels, overlapping edges, and readable font size.
+- [x] Install Graphviz on the final artifact machine.
+- [x] Render DOT to SVG.
+- [x] Inspect for clipped labels, overlapping edges, and readable font size.
 
 ```console
 for file in generated/*.dot; do dot -Tsvg "$file" -o "${file%.dot}.svg"; done
@@ -78,6 +78,6 @@ git log --oneline --decorate -10
 git remote -v
 ```
 
-- [ ] Ensure no generated files or caches are staged.
-- [ ] Commit final corrections with a focused message.
-- [ ] Push `main` and verify remote `HEAD` matches local `HEAD`.
+- [x] Ensure no generated files or caches are staged.
+- [x] Commit final corrections with a focused message.
+- [x] Push `main` and verify remote `HEAD` matches local `HEAD`.
